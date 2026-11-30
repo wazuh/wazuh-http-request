@@ -107,6 +107,7 @@ public:
             // Get HTTP status code before checking messages
             long responseCode = 0;
             curl_easy_getinfo(m_curlHandler.get(), CURLINFO_RESPONSE_CODE, &responseCode);
+            m_lastResponseCode = responseCode;
 
             struct CURLMsg* multiHandleMessages = nullptr;
             do

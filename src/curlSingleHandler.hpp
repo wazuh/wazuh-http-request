@@ -57,6 +57,7 @@ public:
         // Get HTTP status code before reset
         long responseCode = 0;
         const CURLcode resGetInfo = curl_easy_getinfo(m_curlHandler.get(), CURLINFO_RESPONSE_CODE, &responseCode);
+        m_lastResponseCode = resGetInfo == CURLE_OK ? responseCode : 0;
 
         // Clean up cURL handle state
         curl_easy_reset(m_curlHandler.get());

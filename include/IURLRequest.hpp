@@ -171,6 +171,12 @@ using RequestParametersStringView = TRequestParameters<std::string_view>;
 constexpr std::string_view RESPONSE_TOO_LARGE_MESSAGE_PREFIX {"Response body exceeds the maximum size"};
 
 /**
+ * @brief Error message passed to 'onError', with the 3xx status code, when the server answers with a redirection and
+ * 'ConfigurationParameters::followRedirects' is false.
+ */
+constexpr std::string_view REDIRECTION_NOT_FOLLOWED_MESSAGE {"Redirection not followed"};
+
+/**
  * @struct ConfigurationParameters
  * @brief The structure groups all the parameters that modify the behavior of the request, like the timeout, library
  * parameters configuration, etc; and everything that changes the way the request is performed.
@@ -219,8 +225,9 @@ struct ConfigurationParameters
     const std::optional<std::string> acceptEncoding = std::string {};
 
     /**
-     * @brief Whether a redirection answer (3xx with a 'Location' header) is followed. When false the 3xx answer is
-     * delivered to 'onSuccess' as received, and no request is sent to the redirection target.
+     * @brief Whether a redirection answer (301, 302, 303, 307 or 308) is followed. When false no request is sent to the
+     * redirection target and the answer is reported to 'onError' with its status code, the message
+     * 'REDIRECTION_NOT_FOLLOWED_MESSAGE' and its body, like a 4xx or 5xx answer.
      *
      */
     const bool followRedirects = true;
