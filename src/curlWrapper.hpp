@@ -15,6 +15,7 @@
 
 #include "ICURLHandler.hpp"
 #include "IRequestImplementator.hpp"
+#include "IURLRequest.hpp"
 #include "curl.h"
 #include "curlHandlerCache.hpp"
 #include "customDeleter.hpp"
@@ -130,12 +131,14 @@ public:
      * @param maxResponseSize Maximum size in bytes of the decoded response body. Zero means no limit.
      * @param acceptEncoding Value of CURLOPT_ACCEPT_ENCODING: empty = every built-in decoder (libcurl builds the
      * 'Accept-Encoding' list), std::nullopt = the option is not set (no header, no decoding), else sent verbatim.
+     * @param followRedirects Value of CURLOPT_FOLLOWLOCATION: false delivers a 3xx answer as received.
      */
     cURLWrapper(std::string& returnValue,
                 CurlHandlerTypeEnum handlerType = CurlHandlerTypeEnum::SINGLE,
                 const std::atomic<bool>& shouldRun = true,
                 const size_t maxResponseSize = 0,
-                const std::optional<std::string>& acceptEncoding = std::string {})
+                const std::optional<std::string>& acceptEncoding = std::string {},
+                const bool followRedirects = true)
         : m_response {0, returnValue, nullptr, maxResponseSize, false}
     {
         m_curlHandler = curlHandlerInit(handlerType, shouldRun);
@@ -158,7 +161,8 @@ public:
         // capturing the response body. We want to allow callers to handle HTTP errors
         // with full access to the server's response.
 
-        this->setOptionLong(OPT_FOLLOW_REDIRECT, 1l);
+        // Set in both directions: a request that failed before execute() leaves its options on the cached handle.
+        this->setOptionLong(OPT_FOLLOW_REDIRECT, followRedirects ? 1l : 0l);
 
         this->setOptionLong(OPT_MAX_REDIRECTIONS, MAX_REDIRECTIONS);
 
@@ -273,7 +277,7 @@ public:
         {
             if (m_response.m_maxSizeExceeded)
             {
-                throw Curl::CurlException("Response body exceeds the maximum size of " +
+                throw Curl::CurlException(std::string {RESPONSE_TOO_LARGE_MESSAGE_PREFIX} + " of " +
                                               std::to_string(m_response.m_maxSize) + " bytes",
                                           ex.responseCode());
             }

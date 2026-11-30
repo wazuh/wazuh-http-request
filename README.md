@@ -28,6 +28,7 @@ Every request receives a `ConfigurationParameters` (`include/IURLRequest.hpp`) d
 | `userAgent` | `std::string` | empty | User agent used in the request. |
 | `maxResponseSize` | `size_t` | `0` | Maximum size in bytes of the response body kept in memory, counted after content decoding. `0` means no limit. Not applied to `outputFile`. |
 | `acceptEncoding` | `std::optional<std::string>` | `""` | Content encodings negotiated with the server (the `Accept-Encoding` request header). See below. |
+| `followRedirects` | `bool` | `true` | Whether a redirection answer (3xx with a `Location` header) is followed, up to 20 times. `false` delivers the 3xx answer to `onSuccess` as received and sends nothing to the redirection target. |
 
 ### Accept-Encoding
 

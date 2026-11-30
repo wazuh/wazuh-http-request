@@ -19,6 +19,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <variant>
 
@@ -163,6 +164,13 @@ using RequestParameters = TRequestParameters<>;
 using RequestParametersJson = TRequestParameters<nlohmann::json>;
 using RequestParametersStringView = TRequestParameters<std::string_view>;
 /**
+ * @brief Start of the error message passed to 'onError' when the response body exceeds
+ * 'ConfigurationParameters::maxResponseSize'. The transfer is aborted, so the status code received by 'onError' does
+ * not tell this case apart from a connection failure: compare the message against this prefix instead.
+ */
+constexpr std::string_view RESPONSE_TOO_LARGE_MESSAGE_PREFIX {"Response body exceeds the maximum size"};
+
+/**
  * @struct ConfigurationParameters
  * @brief The structure groups all the parameters that modify the behavior of the request, like the timeout, library
  * parameters configuration, etc; and everything that changes the way the request is performed.
@@ -209,6 +217,13 @@ struct ConfigurationParameters
      *
      */
     const std::optional<std::string> acceptEncoding = std::string {};
+
+    /**
+     * @brief Whether a redirection answer (3xx with a 'Location' header) is followed. When false the 3xx answer is
+     * delivered to 'onSuccess' as received, and no request is sent to the redirection target.
+     *
+     */
+    const bool followRedirects = true;
 };
 
 /**
