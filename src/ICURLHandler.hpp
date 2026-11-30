@@ -26,6 +26,7 @@ class ICURLHandler
 protected:
     std::shared_ptr<CURL> m_curlHandler;         ///< Pointer to the CURL handle.
     const CurlHandlerTypeEnum m_curlHandlerType; ///< Enum value for this cURL handler.
+    long m_lastResponseCode {0};                 ///< HTTP status of the last request performed, 0 when it had none.
 
 public:
     /**
@@ -53,6 +54,16 @@ public:
     [[nodiscard]] const std::shared_ptr<CURL>& getHandler() const
     {
         return m_curlHandler;
+    }
+
+    /**
+     * @brief Returns the HTTP status of the last request performed by execute().
+     *
+     * @return long The status code, or 0 when the request got no HTTP answer.
+     */
+    [[nodiscard]] long lastResponseCode() const
+    {
+        return m_lastResponseCode;
     }
 
     /**

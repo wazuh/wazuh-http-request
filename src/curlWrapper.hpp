@@ -69,6 +69,13 @@ private:
         bool m_maxSizeExceeded;
     };
     ResponseData m_response;
+    bool m_followRedirects; ///< False when a redirection answer must be reported instead of followed.
+
+    /// Whether @p statusCode asks the client to repeat the request at another location.
+    static bool isRedirection(const long statusCode)
+    {
+        return statusCode == 301 || statusCode == 302 || statusCode == 303 || statusCode == 307 || statusCode == 308;
+    }
 
     static size_t writeData(char* data, size_t size, size_t nmemb, void* userdata)
     {
@@ -140,6 +147,7 @@ public:
                 const std::optional<std::string>& acceptEncoding = std::string {},
                 const bool followRedirects = true)
         : m_response {0, returnValue, nullptr, maxResponseSize, false}
+        , m_followRedirects {followRedirects}
     {
         m_curlHandler = curlHandlerInit(handlerType, shouldRun);
 
@@ -285,6 +293,16 @@ public:
             // Note: m_returnValue contains the response body, even for errors. Could be empty if
             // the server didn't send any body.
             throw Curl::CurlException(ex.what(), ex.responseCode(), m_response.m_returnValue);
+        }
+
+        // A redirection that was not followed did not do what the caller asked: the request reached neither
+        // the handler it was meant for nor the one it was sent on to. It is reported as a failure, with its
+        // status, like the 4xx and 5xx answers.
+        if (!m_followRedirects && isRedirection(m_curlHandler->lastResponseCode()))
+        {
+            throw Curl::CurlException(std::string {REDIRECTION_NOT_FOLLOWED_MESSAGE},
+                                      m_curlHandler->lastResponseCode(),
+                                      m_response.m_returnValue);
         }
     }
 };

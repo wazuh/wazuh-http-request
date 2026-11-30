@@ -121,20 +121,22 @@ TEST_F(ComponentTestInterface, GetHelloWorldRedirection)
 }
 
 /**
- * @brief Test the get request with redirection disabled: the 3xx answer is delivered and its target is not requested.
+ * @brief Test the get request with redirection disabled: the 3xx answer is reported as an error with its status and
+ * its target is not requested.
  */
 TEST_F(ComponentTestInterface, GetRedirectionNotFollowed)
 {
     HTTPRequest::instance().get(
         RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
-        PostRequestParameters {.onSuccess =
-                                   [&](const std::string& result)
+        PostRequestParameters {.onSuccess = [](const std::string&)
+                               { FAIL() << "A refused redirection is not a success"; },
+                               .onError =
+                                   [&](const std::string& error, const long statusCode, const std::string&)
                                {
-                                   EXPECT_NE(result, "Hello World!");
+                                   EXPECT_EQ(error, "Redirection not followed");
+                                   EXPECT_EQ(statusCode, 301);
                                    m_callbackComplete = true;
-                               },
-                               .onError = [](const std::string& error, const long, const std::string&)
-                               { FAIL() << "Unexpected error: " << error; }},
+                               }},
         ConfigurationParameters {.followRedirects = false});
 
     EXPECT_TRUE(m_callbackComplete);
@@ -146,9 +148,11 @@ TEST_F(ComponentTestInterface, GetRedirectionNotFollowed)
  */
 TEST_F(ComponentTestInterface, GetRedirectionFollowedAfterANotFollowedRequest)
 {
-    HTTPRequest::instance().get(RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
-                                PostRequestParameters {.onSuccess = [](const std::string&) {}},
-                                ConfigurationParameters {.followRedirects = false});
+    HTTPRequest::instance().get(
+        RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
+        PostRequestParameters {.onSuccess = [](const std::string&) {},
+                               .onError = [](const std::string&, const long, const std::string&) {}},
+        ConfigurationParameters {.followRedirects = false});
 
     HTTPRequest::instance().get(RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
                                 PostRequestParameters {.onSuccess = [&](const std::string& result)
