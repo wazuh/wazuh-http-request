@@ -57,16 +57,18 @@ public:
      * @param shouldRun Flag used to interrupt the cURL handler.
      * @param maxResponseSize Maximum size in bytes of the decoded response body. Zero means no limit.
      * @param acceptEncoding Encodings to negotiate: empty = every built-in decoder, std::nullopt = none.
+     * @param followRedirects Whether a redirection answer is followed.
      * @return A shared pointer to a cURLRequest.
      */
     static std::shared_ptr<IRequestImplementator> create(std::string& returnValue,
                                                          CurlHandlerTypeEnum handlerType = CurlHandlerTypeEnum::SINGLE,
                                                          const std::atomic<bool>& shouldRun = true,
                                                          const size_t maxResponseSize = 0,
-                                                         std::optional<std::string> acceptEncoding = std::string {})
+                                                         std::optional<std::string> acceptEncoding = std::string {},
+                                                         const bool followRedirects = true)
     {
         return std::make_shared<cURLWrapper>(
-            returnValue, handlerType, shouldRun, maxResponseSize, std::move(acceptEncoding));
+            returnValue, handlerType, shouldRun, maxResponseSize, std::move(acceptEncoding), followRedirects);
     }
 };
 

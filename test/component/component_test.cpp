@@ -121,6 +121,46 @@ TEST_F(ComponentTestInterface, GetHelloWorldRedirection)
 }
 
 /**
+ * @brief Test the get request with redirection disabled: the 3xx answer is delivered and its target is not requested.
+ */
+TEST_F(ComponentTestInterface, GetRedirectionNotFollowed)
+{
+    HTTPRequest::instance().get(
+        RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
+        PostRequestParameters {.onSuccess =
+                                   [&](const std::string& result)
+                               {
+                                   EXPECT_NE(result, "Hello World!");
+                                   m_callbackComplete = true;
+                               },
+                               .onError = [](const std::string& error, const long, const std::string&)
+                               { FAIL() << "Unexpected error: " << error; }},
+        ConfigurationParameters {.followRedirects = false});
+
+    EXPECT_TRUE(m_callbackComplete);
+}
+
+/**
+ * @brief Test that disabling redirection on one request does not stick to the cached handle: the next request, with
+ * the default configuration, follows the redirection again.
+ */
+TEST_F(ComponentTestInterface, GetRedirectionFollowedAfterANotFollowedRequest)
+{
+    HTTPRequest::instance().get(RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
+                                PostRequestParameters {.onSuccess = [](const std::string&) {}},
+                                ConfigurationParameters {.followRedirects = false});
+
+    HTTPRequest::instance().get(RequestParameters {.url = HttpURL("http://localhost:44441/redirect")},
+                                PostRequestParameters {.onSuccess = [&](const std::string& result)
+                                                       {
+                                                           EXPECT_EQ(result, "Hello World!");
+                                                           m_callbackComplete = true;
+                                                       }});
+
+    EXPECT_TRUE(m_callbackComplete);
+}
+
+/**
  * @brief Test the post request.
  */
 TEST_F(ComponentTestInterface, PostHelloWorld)
