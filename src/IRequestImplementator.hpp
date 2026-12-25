@@ -36,7 +36,7 @@ enum OPTION_REQUEST_TYPE
 };
 
 /**
- * @brief This class is a interface for IRequestImplementator.
+ * @brief This class is an interface for IRequestImplementator.
  * It provides a simple interface to perform HTTP requests.
  */
 class IRequestImplementator

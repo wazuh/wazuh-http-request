@@ -87,7 +87,7 @@ protected:
 };
 
 /**
- * @brief This class is used to configure a HTTP Unix socket.
+ * @brief This class is used to configure an HTTP Unix socket.
  */
 class HttpUnixSocketURL final : public URL
 {
@@ -251,14 +251,14 @@ public:
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
-     * @param configurationParameters Parameters to configure the behavior of the request..
+     * @param configurationParameters Parameters to configure the behavior of the request.
      */
     virtual void get(RequestParameters requestParameters,
                      PostRequestParameters postRequestParameters,
                      ConfigurationParameters configurationParameters) = 0;
 
     /**
-     * @brief Virtual method to send a UPDATE request to a URL.
+     * @brief Virtual method to send an UPDATE request to a URL.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
