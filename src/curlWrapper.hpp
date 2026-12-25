@@ -165,7 +165,7 @@ public:
     }
 
     /**
-     * @brief This method adds an header to the curl handler.
+     * @brief This method adds a header to the curl handler.
      * @param header The header to be added.
      */
     void appendHeader(const std::string& header) override

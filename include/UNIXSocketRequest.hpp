@@ -83,7 +83,7 @@ public:
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
-     * @param configurationParameters Parameters to configure the behavior of the request..
+     * @param configurationParameters Parameters to configure the behavior of the request.
      */
     void patch(RequestParameters requestParameters,
                PostRequestParameters postRequestParameters,

@@ -36,7 +36,7 @@ public:
         return s_instance;
     }
     /**
-     * @brief Performs a HTTP DOWNLOAD request.
+     * @brief Performs an HTTP DOWNLOAD request.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
@@ -47,7 +47,7 @@ public:
                   ConfigurationParameters configurationParameters = {});
 
     /**
-     * @brief Performs a HTTP POST request.
+     * @brief Performs an HTTP POST request.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
@@ -58,7 +58,7 @@ public:
               ConfigurationParameters configurationParameters = {});
 
     /**
-     * @brief Performs a HTTP GET request.
+     * @brief Performs an HTTP GET request.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
@@ -69,7 +69,7 @@ public:
              ConfigurationParameters configurationParameters = {});
 
     /**
-     * @brief Performs a HTTP UPDATE request.
+     * @brief Performs an HTTP UPDATE request.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
@@ -91,7 +91,7 @@ public:
                ConfigurationParameters configurationParameters = {});
 
     /**
-     * @brief Performs a HTTP DELETE request.
+     * @brief Performs an HTTP DELETE request.
      *
      * @param requestParameters Parameters to be used in the request. Mandatory.
      * @param postRequestParameters Parameters that define the behavior after the request is made.
